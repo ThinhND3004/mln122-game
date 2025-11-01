@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Group6 - Presentation</title>
+  <style>
+    :root{
+      --accent:#ff6bcb; 
+      --accent2:#4dd0e1;
+      --glass:rgba(255,255,255,0.8);
+      --card-shadow:0 12px 30px rgba(2,6,23,0.08);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    html,body{
+      height:100%;
+      font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;
+      color:#073042;
+      overflow-x:hidden;
+    }
+
+    /* 🌈 Animated gradient background */
+    body {
+      background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #a1c4fd, #c2e9fb);
+      background-size: 400% 400%;
+      animation: gradientFlow 12s ease infinite;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* 🧩 Game container */
+    .app{
+      max-width:720px;
+      width:90%;
+      margin:20px auto;
+      padding:16px;
+      border-radius:20px;
+      background:rgba(255,255,255,0.8);
+      backdrop-filter:blur(12px);
+      box-shadow:0 10px 40px rgba(2,6,23,0.12);
+      position:relative;
+      z-index:10;
+      animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity:0; transform:translateY(20px);}
+      to {opacity:1; transform:translateY(0);}
+    }
+
+    header{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:56px;height:56px;border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      display:flex;align-items:center;justify-content:center;
+      color:white;font-weight:800;font-size:20px;
+      box-shadow:0 6px 16px rgba(0,0,0,0.2);
+    }
+    h1{margin:0;font-size:18px}
+    p.lead{margin:4px 0 0;font-size:13px;color:#334155}
+
+    /* HUD */
+    .hud{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+    .hud .item{
+      background:var(--glass);
+      padding:8px 10px;border-radius:10px;
+      box-shadow:var(--card-shadow);font-weight:700
+    }
+    .controls{margin-left:auto;display:flex;gap:8px}
+    button{
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      border:none;color:white;padding:8px 12px;border-radius:10px;
+      font-weight:700;cursor:pointer;transition:all .2s ease
+    }
+    button:hover{transform:scale(1.05)}
+    button.ghost{
+      background:transparent;
+      border:2px solid rgba(6,41,59,0.06);
+      color:#073042;
+    }
+
+    /* Zones stacked vertically */
+    .zones{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+    .zone{
+      background:linear-gradient(180deg,#fff,#fffdfc);
+      padding:12px;border-radius:12px;
+      border:2px dashed rgba(6,41,59,0.06);
+      min-height:110px;position:relative;
+      overflow:hidden;transition:transform .16s, box-shadow .16s;
+      animation: floatZone 3s ease-in-out infinite;
+    }
+    @keyframes floatZone {
+      0%,100% {transform:translateY(0);}
+      50% {transform:translateY(-3px);}
+    }
+    .zone.correct{border-color:#16a34a;box-shadow:0 12px 30px rgba(16,185,129,0.08)}
+    .zone.wrong{border-color:#ef4444;box-shadow:0 12px 30px rgba(239,68,68,0.06)}
+    .zone h3{margin:0;font-size:15px}
+    .zone .chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+    .chip{
+      background:#fff;
+      padding:6px 8px;
+      border-radius:10px;
+      box-shadow:0 8px 20px rgba(2,6,23,0.04);
+      font-size:13px;
+      transition:transform .2s ease;
+    }
+    .chip:hover{transform:scale(1.05)}
+
+    /* Cards area */
+    .cards-area{
+      display:flex;flex-wrap:wrap;gap:10px;
+      margin-top:12px;justify-content:center
+    }
+    .card{
+      width:calc(50% - 12px);
+      min-width:150px;
+      background:linear-gradient(180deg,#fff,#fffefd);
+      padding:12px;border-radius:12px;
+      box-shadow:var(--card-shadow);
+      cursor:grab;text-align:center;user-select:none;
+      transition:transform .12s, box-shadow .12s;
+    }
+    .card:active{transform:scale(.96);cursor:grabbing;box-shadow:0 4px 16px rgba(0,0,0,0.1)}
+    .card .text{font-weight:700;font-size:13px}
+
+    /* feedback toast */
+    .toast{
+      position:fixed;left:50%;transform:translateX(-50%);
+      bottom:28px;background:rgba(0,0,0,0.8);color:white;
+      padding:10px 16px;border-radius:999px;font-weight:700;
+      display:none;z-index:1200;
+      box-shadow:0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    /* confetti canvas */
+    canvas.confetti{
+      position:fixed;left:0;top:0;width:100%;height:100%;
+      pointer-events:none;z-index:1000
+    }
+
+    @media(min-width:820px){ .card{width:calc(33.333% - 12px)} }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <div class="logo">RM</div>
+      <div>
+        <h1>Group6 - Presentation</h1>
+      </div>
+    </header>
+
+    <div class="hud">
+      <div class="item">Điểm: <span id="score">0</span></div>
+      <div class="item">Combo: <span id="combo">0</span></div>
+      <div class="item">Thời gian: <span id="timer">00:30</span></div>
+      <div class="controls">
+        <button id="startBtn">Bắt đầu</button>
+        <button class="ghost" id="shuffleBtn">Trộn</button>
+        <button class="ghost" id="muteBtn">🔊</button>
+      </div>
+    </div>
+
+    <div class="zones" id="zones">
+      <!-- zones injected here -->
+    </div>
+
+    <div class="cards-area" id="cards">
+      <!-- cards injected here -->
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Feedback</div>
+  <canvas class="confetti" id="confetti"></canvas>
+
+  <audio id="bgMusic" src="catchme.mp3" preload="auto" loop></audio>
+
+  <script>
+    // ------------------ Data (keep pool; expandable) ------------------
+    const pool = [
+      {id:'a1', text:'Phát triển kinh tế thị trường định hướng xã hội chủ nghĩa có nghĩa là gì trong điều kiện Việt Nam?', zone:'5.1'},
+      {id:'a2', text:'Tính tất yếu khách quan của việc phát triển kinh tế thị trường định hướng XHCN ở nước ta là gì?', zone:'5.1'},
+      {id:'a3', text:'Đặc trưng cơ bản nào thể hiện bản chất định hướng xã hội chủ nghĩa trong kinh tế thị trường Việt Nam?', zone:'5.1'},
+      {id:'a4', text:'Vì sao kinh tế nhiều thành phần lại là đặc trưng tất yếu của nền kinh tế thị trường định hướng XHCN?', zone:'5.1'},
+      {id:'b1', text:'Lý do cần hoàn thiện thể chế kinh tế thị trường định hướng XHCN ở Việt Nam hiện nay là gì?', zone:'5.2'},
+      {id:'b2', text:'Các yếu tố cấu thành thể chế kinh tế thị trường bao gồm những gì?', zone:'5.2'},
+      {id:'b3', text:'Vai trò của pháp luật trong việc hoàn thiện thể chế kinh tế thị trường ở Việt Nam.', zone:'5.2'},
+      {id:'b4', text:'Những hạn chế của thể chế kinh tế Việt Nam trước công cuộc đổi mới và hội nhập quốc tế là gì?', zone:'5.2'},
+      {id:'c1', text:'Lợi ích kinh tế là gì và vì sao cần bảo đảm hài hòa lợi ích giữa các chủ thể?', zone:'5.3'},
+      {id:'c2', text:'Nhà nước có vai trò như thế nào trong việc điều tiết và định hướng lợi ích xã hội?', zone:'5.3'},
+      {id:'c3', text:'Phân tích mối quan hệ giữa lợi ích cá nhân, tập thể và xã hội.', zone:'5.3'},
+      {id:'c4', text:'Những mâu thuẫn lợi ích thường gặp trong nền kinh tế thị trường và cách nhà nước giải quyết chúng.', zone:'5.3'}
+    ];
+
+    // ------------------ State ------------------
+    const zonesEl = document.getElementById('zones');
+    const cardsEl = document.getElementById('cards');
+    const scoreEl = document.getElementById('score');
+    const comboEl = document.getElementById('combo');
+    const timerEl = document.getElementById('timer');
+    const startBtn = document.getElementById('startBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const toast = document.getElementById('toast');
+    const confettiCanvas = document.getElementById('confetti');
+    const bgMusic = document.getElementById('bgMusic');
+
+    let selectedCard = null;
+    let placed = {};
+    let score = 0, combo = 0;
+    let timeLeft = 30, timerId = null;
+    let musicOn = true;
+
+    // Audio context for SFX + gain for music fade
+    let audioCtx = null, gainNode = null, musicSource = null;
+    function ensureAudio(){ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); try{ musicSource = audioCtx.createMediaElementSource(bgMusic); }catch(e){} gainNode = audioCtx.createGain(); gainNode.gain.value = 0; if(musicSource) musicSource.connect(gainNode).connect(audioCtx.destination); } }
+
+    function fadeInMusic(ms=800){ if(!musicOn) return; ensureAudio(); bgMusic.play().catch(()=>{}); if(!gainNode) return; const now=audioCtx.currentTime; gainNode.gain.cancelScheduledValues(now); gainNode.gain.setValueAtTime(0, now); gainNode.gain.linearRampToValueAtTime(0.12, now + ms/1000); }
+    function fadeOutMusic(ms=600){ if(!gainNode){ bgMusic.pause(); bgMusic.currentTime=0; return;} const now=audioCtx.currentTime; gainNode.gain.cancelScheduledValues(now); gainNode.gain.setValueAtTime(gainNode.gain.value, now); gainNode.gain.linearRampToValueAtTime(0.0001, now + ms/1000); setTimeout(()=>{ bgMusic.pause(); bgMusic.currentTime=0; }, ms+50); }
+
+    // SFX simple oscillator
+    function sfx(type){ const ctx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); const o = ctx.createOscillator(); const g = ctx.createGain(); o.connect(g); g.connect(ctx.destination); if(type==='ok') o.frequency.value=880; else if(type==='wrong') o.frequency.value=240; else if(type==='win') o.frequency.value=1200; else o.frequency.value=440; g.gain.value=0.02; o.start(); setTimeout(()=>{ g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.12); o.stop(ctx.currentTime+0.14); },120); }
+
+    // Confetti
+    function resizeCanvas(){ confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeCanvas); resizeCanvas(); let confettiParticles=[];
+    function spawnConfetti(){ confettiParticles=[]; for(let i=0;i<120;i++){ confettiParticles.push({x:Math.random()*confettiCanvas.width,y:-50+Math.random()*-400,vx:(Math.random()-0.5)*8,vy:Math.random()*4+2,size:Math.random()*8+4,color:['#ff6bcb','#ffd27a','#7ae7ff','#9bffa6'][Math.floor(Math.random()*4)]}); } requestAnimationFrame(stepConfetti); }
+    function stepConfetti(){ const ctx=confettiCanvas.getContext('2d'); ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height); confettiParticles.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.04; ctx.fillStyle=p.color; ctx.fillRect(p.x,p.y,p.size,p.size*0.6); }); confettiParticles=confettiParticles.filter(p=>p.y<confettiCanvas.height+50); if(confettiParticles.length>0) requestAnimationFrame(stepConfetti); }
+
+    // ------------------ UI helpers ------------------
+    function showToast(msg,ok=true){ toast.textContent = msg; toast.style.background = ok? 'linear-gradient(90deg,#10b981,#059669)':'linear-gradient(90deg,#ef4444,#dc2626)'; toast.style.display='block'; toast.style.opacity='1'; setTimeout(()=>{ toast.style.opacity='0'; setTimeout(()=> toast.style.display='none',300); },900); }
+
+    function formatTime(s){ const m=Math.floor(s/60).toString().padStart(2,'0'); const sec=(s%60).toString().padStart(2,'0'); return `${m}:${sec}`; }
+
+    // ------------------ Render zones & cards ------------------
+    const zoneKeys = [ {k:'5.1',label:'5.1 — Kinh tế thị trường định hướng XHCN'}, {k:'5.2',label:'5.2 — Hoàn thiện thể chế'}, {k:'5.3',label:'5.3 — Các quan hệ lợi ích'} ];
+
+    function renderZones(){ zonesEl.innerHTML=''; zoneKeys.forEach(z=>{
+      const el=document.createElement('div'); el.className='zone'; el.dataset.zone=z.k; el.innerHTML=`<h3>${z.label}</h3><div class='chips'></div>`;
+      // click-to-place support
+      el.addEventListener('click', ()=>{ if(selectedCard) placeCardOnZone(selectedCard, el); });
+      // drag handling
+      el.addEventListener('dragover', e=>e.preventDefault());
+      el.addEventListener('drop', e=>{ e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); const card = selectedCard || document.querySelector(`.card[data-id='${id}']`); if(card) placeCardOnZone(card, el); });
+      zonesEl.appendChild(el);
+    }); }
+
+    function renderCards(){ cardsEl.innerHTML=''; const count = Math.min(pool.length, 12); const deck = shuffle(pool).slice(0,count);
+      deck.forEach(item=>{
+        const el=document.createElement('div'); el.className='card'; el.draggable=true; el.dataset.id=item.id; el.dataset.zone=item.zone; el.innerHTML=`<div class='text'>${item.text}</div>`;
+        el.addEventListener('dragstart', e=>{ selectedCard = el; e.dataTransfer.setData('text/plain', item.id); setTimeout(()=> el.style.opacity='0.6',0); });
+        el.addEventListener('dragend', e=>{ el.style.opacity='1'; });
+        el.addEventListener('click', ()=>{ if(selectedCard===el) clearSelection(); else{ clearSelection(); selectedCard=el; el.style.outline='3px solid rgba(77,208,225,0.28)'; } });
+        cardsEl.appendChild(el);
+      }); }
+
+    function clearSelection(){ if(selectedCard){ selectedCard.style.outline=''; selectedCard=null; } }
+
+    function placeCardOnZone(card, zone){ const id=card.dataset.id; const expected=card.dataset.zone; const z=zone.dataset.zone; if(placed[id]) return; // already placed
+      // create chip
+      const chips = zone.querySelector('.chips'); const chip = document.createElement('div'); chip.className='chip'; chip.textContent = card.querySelector('.text').textContent; chips.appendChild(chip);
+      // remove card from list
+      if(card.parentElement) card.parentElement.removeChild(card);
+      placed[id]=z;
+
+      // immediate feedback
+      if(expected===z){ // correct
+        zone.classList.add('correct'); sfx('ok'); score += 150 + (combo*20); combo++; scoreEl.textContent=score; comboEl.textContent=combo; showToast('✅ Chính xác!'); spawnConfetti(); setTimeout(()=>zone.classList.remove('correct'),800);
+      } else { // wrong
+        zone.classList.add('wrong'); sfx('wrong'); score = Math.max(0, score-60); combo = 0; scoreEl.textContent=score; comboEl.textContent=combo; showToast('❌ Sai rồi!', false); setTimeout(()=>zone.classList.remove('wrong'),900);
+      }
+
+      clearSelection();
+
+      // check level completion (optional)
+      const placedCount = Object.keys(placed).length;
+      if(placedCount >= Math.min(pool.length, 12)){
+        // level complete: small celebration and refill
+        setTimeout(()=>{ showToast('🎉 Hoàn thành vòng! Chuẩn bị vòng mới...', true); setTimeout(()=>{ placed = {}; renderZones(); renderCards(); },800); },600);
+      }
+    }
+
+    // shuffle util
+    function shuffle(a){ return a.slice().sort(()=>Math.random()-0.5); }
+
+    // Timer
+    function startTimer(){ clearInterval(timerId); timerId=setInterval(()=>{ timeLeft--; timerEl.textContent=formatTime(timeLeft); if(timeLeft<=0){ clearInterval(timerId); showToast('⏰ Hết giờ!'); setTimeout(()=> resetRound(),800); } },1000); }
+    function resetRound(){ placed={}; score=0; combo=0; scoreEl.textContent=score; comboEl.textContent=combo; timeLeft=30; timerEl.textContent=formatTime(timeLeft); renderZones(); renderCards(); }
+
+    // buttons
+    startBtn.addEventListener('click', ()=>{ resetRound(); startTimer(); ensureAudio(); fadeInMusic(700); });
+    shuffleBtn.addEventListener('click', ()=>{ renderCards(); showToast('🔀 Đã trộn'); });
+    muteBtn.addEventListener('click', ()=>{ if(musicOn){ musicOn=false; fadeOutMusic(500); muteBtn.textContent='🔈'; } else { musicOn=true; fadeInMusic(500); muteBtn.textContent='🔊'; } });
+
+    // music fades
+    function fadeInMusic(ms=800){ ensureAudio(); bgMusic.play().catch(()=>{}); if(!gainNode) return; const now=audioCtx.currentTime; gainNode.gain.cancelScheduledValues(now); gainNode.gain.setValueAtTime(0, now); gainNode.gain.linearRampToValueAtTime(0.12, now + ms/1000); }
+    function fadeOutMusic(ms=600){ if(!gainNode){ bgMusic.pause(); bgMusic.currentTime=0; return; } const now=audioCtx.currentTime; gainNode.gain.cancelScheduledValues(now); gainNode.gain.setValueAtTime(gainNode.gain.value, now); gainNode.gain.linearRampToValueAtTime(0.0001, now + ms/1000); setTimeout(()=>{ bgMusic.pause(); bgMusic.currentTime=0; }, ms+50); }
+
+    // Initialize audio context on user gesture to avoid blocked autoplay
+    document.addEventListener('click', function initAudioOnce(){ ensureAudio(); document.removeEventListener('click', initAudioOnce); }, { once:true });
+
+    // init
+    (function init(){ renderZones(); renderCards(); timerEl.textContent=formatTime(timeLeft); scoreEl.textContent=score; comboEl.textContent=combo; })();
+  </script>
+</body>
+</html>
